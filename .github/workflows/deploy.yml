@@ -1,0 +1,70 @@
+# Build the Ximera site with tex4npm, publish it to GitHub Pages, and also to
+# S3 if a bucket is set.
+#
+# GitHub Pages needs no secrets. It must be switched on once under
+# Settings > Pages, with "GitHub Actions" as the source.
+#
+# This replaces the earlier serve-ximera.yml, which built with xake and
+# published to a Ximera server. The .tex files are unchanged and stay where
+# they are; tex4npm.config.js points the build at the repository root.
+#
+# Every push and pull request builds the site. Deploying is optional: it only
+# happens on pushes to the default branch, and only when the S3_BUCKET variable
+# exists. Set these under Settings > Secrets and variables > Actions:
+
+  
+name: Build and deploy
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    # Full TeX Live, Debian based. Includes pdflatex, latex, tex4ht, t4ht,
+    # dvisvgm and the CTAN packages activities are likely to load.
+    container:
+      image: texlive/texlive:latest
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run Ximera build
+        run: ./xmScripts/xmlatex2
+
+      
+      - name: Upload site for GitHub Pages
+        # if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/xloud'   # only publish xloud branch for now ...
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  pages:
+    name: Publish to GitHub Pages
+    needs: build
+    # if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/xloud'   # only publish xloud branch for now ...
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

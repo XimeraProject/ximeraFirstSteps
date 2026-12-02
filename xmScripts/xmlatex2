@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+# Build the Ximera site locally, using the same steps as the GitHub workflow.
+# Run from anywhere; the repository root is determined from this script's path.
+
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+usage() {
+  cat <<'USAGE'
+Usage: xmlatex2 [--skip-install]
+
+  --skip-install  Reuse node_modules instead of running npm ci.
+USAGE
+}
+
+INSTALL=1
+case "${1:-}" in
+  "") ;;
+  --skip-install) INSTALL=0 ;;
+  -h|--help) usage; exit 0 ;;
+  *) usage >&2; exit 2 ;;
+esac
+
+fail() {
+  echo "ERROR: $*" >&2
+  exit 1
+}
+
+command -v node >/dev/null 2>&1 || fail "Node.js is not installed. Install Node.js 22 in the Dev Container."
+command -v npm >/dev/null 2>&1 || fail "npm is not installed."
+command -v extractbb >/dev/null 2>&1 || fail "extractbb is not available. Install/enable the TeX Live tools in the Dev Container."
+
+NODE_MAJOR="$(node -p 'process.versions.node.split(".")[0]')"
+[[ "$NODE_MAJOR" == "22" ]] || fail "Node.js 22 is required by this workflow; found $(node --version)."
+[[ -f package.json ]] || fail "package.json not found in repository root: $ROOT"
+[[ -f package-lock.json ]] || fail "package-lock.json not found; npm ci requires a lock file."
+
+if [[ "$INSTALL" -eq 1 ]]; then
+  echo "==> Installing npm dependencies (npm ci)"
+  npm ci
+else
+  [[ -d node_modules ]] || fail "node_modules is missing; rerun without --skip-install."
+fi
+
+echo "==> Applying Ximera package workarounds"
+node xmScripts/patch-tex4npm.cjs
+
+echo "==> Creating missing .xbb image-size files"
+find . \
+  -path ./node_modules -prune -o \
+  -path ./.git -prune -o \
+  -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) -print0 |
+while IFS= read -r -d '' file; do
+  xbb="${file%.*}.xbb"
+  if [[ ! -f "$xbb" ]]; then
+    (cd "$(dirname "$file")" && extractbb "$(basename "$file")")
+  fi
+done
+
+echo "Size files present: $(find . -path ./node_modules -prune -o -path ./.git -prune -o -name '*.xbb' -print | wc -l)"
+
+echo "==> Building site"
+npm run build
+
+echo "==> Adding start page when the build did not create one"
+if [[ ! -f dist/index.html ]]; then
+  printf '%s\n' \
+    '<!DOCTYPE html>' \
+    '<html lang="en"><head><meta charset="utf-8">' \
+    '<title>Ximera Courses</title>' \
+    '</head><body>' \
+    '<p><a href="aFirstXourse.html">A first Course</a></p>' \
+    '<p><a href="aListOfExercisesXourse.html">List of exercises</a></p>' \
+    '</body></html>' \
+    > dist/index.html
+fi
+    # '<p><a href="aFirstXourseVariant.html">A first Course (Variant)</a></p>' \     ## DOES NOT WORK ANYMORE!
+    # '<meta http-equiv="refresh" content="0; url=aFirstXourse.html">' \             ## THIS WOULD SKIP THE MENU ...
+
+echo "==> Sanity checks"
+test -s dist/ximera.js || fail "dist/ximera.js is missing or empty."
+test -s dist/ximera.css || fail "dist/ximera.css is missing or empty."
+echo "HTML pages built: $(find dist -type f -name '*.html' | wc -l)"
+
+echo "==> Reporting HTML pages that still contain a literal \\answer"
+REPORT_FILE="$(mktemp)"
+# This is informational only: a literal \\answer can be intentional (for example,
+# in a verbatim listing), so it must not fail the build.
+grep -rlF --include='*.html' '\answer' dist > "$REPORT_FILE" || true
+echo "HTML pages still containing a literal \\answer: $(wc -l < "$REPORT_FILE")"
+head -20 "$REPORT_FILE" || true
+rm -f "$REPORT_FILE"
+
+echo
+echo "Build complete: $ROOT/dist"
+echo "To preview: python3 -m http.server 8000 --directory dist"

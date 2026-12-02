@@ -4,6 +4,15 @@
 %
 \typeout{Start loading xmPreamble.tex}         % Write to logfile (for debugging !)
 
+\@for\xmcomp@pkg:=answer,multiple-choice,select-all,word-choice,%
+free-response,hint,foldable,proof,dialogue,verbatim,video,xkcd\do{%
+  \IfFileExists{ximera-\xmcomp@pkg.sty}%
+    {\edef\xmcomp@tmp{\noexpand\RequirePackage{ximera-\xmcomp@pkg}}\xmcomp@tmp}%
+    {\PackageWarningNoLine{ximera-components}%
+       {ximera-\xmcomp@pkg.sty is not installed; skipped}}%
+}
+
+
 %%
 %% Set defaults
 %%
