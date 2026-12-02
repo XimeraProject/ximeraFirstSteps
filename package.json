@@ -1,9 +1,11 @@
 {
-	"name": "ximera-manuals",
+	"name": "ximera",
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"build": "tex4npm build"
+		"build": "tex4npm build",
+		"dev": "tex4npm watch",
+		"xmlatex": "xmlatex2 --skip-install"
 	},
 	"dependencies": {
 		"tex4npm": "2.0.0",
