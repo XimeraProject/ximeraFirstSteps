@@ -45,7 +45,7 @@ else
 fi
 
 echo "==> Applying Ximera package workarounds"
-node scripts/patch-tex4npm.cjs
+node xmScripts/patch-tex4npm.cjs
 
 echo "==> Creating missing .xbb image-size files"
 find . \
@@ -70,10 +70,14 @@ if [[ ! -f dist/index.html ]]; then
     '<!DOCTYPE html>' \
     '<html lang="en"><head><meta charset="utf-8">' \
     '<title>Ximera Courses</title>' \
-    '<meta http-equiv="refresh" content="0; url=ximeraUserManual.html">' \
-    '</head><body><p><a href="aFirstXourse.html">A first Course</a></p></body></html>' \
+    '</head><body>' \
+    '<p><a href="aFirstXourse.html">A first Course</a></p>' \
+    '<p><a href="aFirstXourseVariant.html">A first Course (Variant)</a></p>' \
+    '<p><a href="aListOfExercisesXourse.tex.html">List of exercises</a></p>' \
+    '</body></html>' \
     > dist/index.html
 fi
+    # '<meta http-equiv="refresh" content="0; url=aFirstXourse.html">' \
 
 echo "==> Sanity checks"
 test -s dist/ximera.js || fail "dist/ximera.js is missing or empty."

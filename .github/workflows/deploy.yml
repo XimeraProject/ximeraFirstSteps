@@ -45,69 +45,10 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install npm dependencies
-        run: npm ci
+      - name: Run Ximera build
+        run: ./xmScripts/xmlatex2
 
-      # Workaround for @ximera/answer 2.0.0. Its post-processing step turns
-      # \answer{...} inside display math into an input box, but only looks for
-      # <div class="mathjax-block">. Current TeX4ht writes display math as
-      # <span class="mathjax-block">, so those answers were left as a literal
-      # \answer, which MathJax shows in red. Remove this step once the package
-      # handles both. The grep makes the build fail loudly if the package
-      # changes and the patch no longer applies.
-      - name: Patch answer post-processing for span display math
-        run: |
-          f=node_modules/@ximera/answer/postprocess.js
-          sed -i "s/'span.mathjax-inline, div.mathjax-block'/'span.mathjax-inline, div.mathjax-block, span.mathjax-block'/" "$f"
-          grep -q "div.mathjax-block, span.mathjax-block" "$f"
-
-      # Workaround for tex4npm 2.0.0. For the copy of each activity inside a
-      # course folder, it copies the page's images next to the copy, and then
-      # also adds "../" to every <img src>, so the link points one folder too
-      # high and photos show as broken. Remove the "../" rewrite for images.
-      # Remove this step once tex4npm is fixed.
-      - name: Patch image links in course copies
-        run: |
-          f=node_modules/tex4npm/src/xourse.js
-          sed -i "/\$('img\[src\]').each((_, el) => rewrite(el, 'src'));/d" "$f"
-          if grep -q "img\[src\]').each((_, el) => rewrite" "$f"; then echo "image-link patch did not apply"; exit 1; fi
-
-      # The web build cannot read the size of a PNG or JPG by itself. Without
-      # a .xbb file next to the picture it assumes the picture is square, which
-      # distorts it. Create the missing .xbb files; ones committed to the
-      # repository are left alone.
-      - name: Create size files for pictures
-        run: |
-          find . -path ./node_modules -prune -o -path ./.git -prune -o -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) -print | while read -r f; do
-            [ -f "${f%.*}.xbb" ] || (cd "$(dirname "$f")" && extractbb "$(basename "$f")")
-          done
-          echo "size files present: $(find . -path ./node_modules -prune -o -name '*.xbb' -print | wc -l)"
-
-      - name: Build site
-        run: npm run build
-
-      # The build has no start page. Send visitors of the site's address to
-      # the course page.
-      - name: Add start page
-        run: |
-          if [ ! -f dist/index.html ]; then
-            printf '%s\n' '<!DOCTYPE html>' '<html lang="en"><head><meta charset="utf-8">' '<title>Ximera User Manual</title>' '<meta http-equiv="refresh" content="0; url=ximeraUserManual.html">' '</head><body><p><a href="ximeraUserManual.html">Ximera User Manual</a></p></body></html>' > dist/index.html
-          fi
-
-      - name: Sanity check
-        run: |
-          test -s dist/ximera.js
-          test -s dist/ximera.css
-          echo "HTML pages built: $(find dist -name '*.html' | wc -l)"
-
-      # Report only, never fails the build: a literal \answer can be legitimate,
-      # for example inside a verbatim listing.
-      - name: Report answer boxes left unconverted
-        run: |
-          grep -rl --include='*.html' '\\answer' dist > /tmp/unconverted.txt || true
-          echo "HTML pages still containing a literal \\answer: $(wc -l < /tmp/unconverted.txt)"
-          head -20 /tmp/unconverted.txt
-
+      
       - name: Upload site for GitHub Pages
         if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         uses: actions/upload-pages-artifact@v3
