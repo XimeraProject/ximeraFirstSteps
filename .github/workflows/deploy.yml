@@ -114,43 +114,14 @@ jobs:
         with:
           path: dist
 
-      # - name: Configure AWS credentials
-      #   if: vars.S3_BUCKET != '' && github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-      #   uses: aws-actions/configure-aws-credentials@v4
-      #   with:
-      #     aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-      #     aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-      #     aws-region: ${{ vars.AWS_REGION }}
-
-      # # --delete removes objects that are no longer part of the site. With a
-      # # prefix it only looks inside that folder; without one it covers the
-      # # whole bucket, so never point a prefix-less deploy at a shared bucket.
-      # - name: Deploy to S3
-      #   if: vars.S3_BUCKET != '' && github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-      #   env:
-      #     S3_BUCKET: ${{ vars.S3_BUCKET }}
-      #     S3_PREFIX: ${{ vars.S3_PREFIX }}
-      #   run: |
-      #     if [ -n "$S3_PREFIX" ]; then
-      #       npx tex4npm deploy "$S3_BUCKET" --prefix "$S3_PREFIX" --delete
-      #     else
-      #       npx tex4npm deploy "$S3_BUCKET" --delete
-      #     fi
-
   pages:
     name: Publish to GitHub Pages
     needs: build
-    if: github.event_name != 'pull_request' && github.ref_type == 'branch'
+    if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
-
     environment:
       name: github-pages
-      url: ${{ format('{0}{1}', steps.deployment.outputs.page_url, github.ref_name != github.event.repository.default_branch && format('?branch={0}', github.ref_name) || '') }}
-
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Download artifact
-        uses: actions/download-pages-artifact@v3
-
-      - name: Deploy to GitHub Pages
-        id: deployment
+      - id: deployment
         uses: actions/deploy-pages@v4
