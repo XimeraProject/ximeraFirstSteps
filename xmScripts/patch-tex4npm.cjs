@@ -71,6 +71,7 @@ function readFile(relativePath) {
 }
 
 // Keep TeX's cross-run state in the source tree, but don't copy it into dist.
+// NOTE: this seems not to work. In any case to be solved in tex4npm !!!!
 {
   const relativePath = 'node_modules/tex4npm/src/artifacts.js';
   const { file, text } = readFile(relativePath);
