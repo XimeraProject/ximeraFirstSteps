@@ -38,7 +38,7 @@ function readFile(relativePath) {
   if (!updated.includes('div.mathjax-block, span.mathjax-block')) {
     throw new Error(`The @ximera/answer patch did not apply to ${relativePath}.`);
   }
-  console.log(`  patched ${relativePath}`);
+  console.log(`  patched ${relativePath} (mathjax selectors)`);
 }
 
 // Workaround for tex4npm 2.0.0: remove the rewrite that prepends ../ to the
@@ -67,7 +67,7 @@ function readFile(relativePath) {
   if (after.split(/\r?\n/).some(isRewriteLine)) {
     throw new Error(`The tex4npm image-link patch did not apply to ${relativePath}.`);
   }
-  console.log(`  patched ${relativePath}`);
+  console.log(`  patched ${relativePath} (no prepend ../' for img)`);
 }
 
 // Keep TeX's cross-run state in the source tree, but don't copy it into dist.
@@ -113,5 +113,5 @@ function readFile(relativePath) {
     throw new Error(`The temporary-file retention patch did not apply to ${relativePath}.`);
   }
   if (updated !== text) fs.writeFileSync(file, updated);
-  console.log(`  patched ${relativePath}`);
+  console.log(`  patched ${relativePath} (keep .aux and .toc)`);
 }
