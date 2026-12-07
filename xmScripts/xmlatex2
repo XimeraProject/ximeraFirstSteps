@@ -9,16 +9,16 @@ cd "$ROOT"
 
 usage() {
   cat <<'USAGE'
-Usage: xmlatex2 [--skip-install]
+Usage: xmlatex2 [--install-deps]
 
-  --skip-install  Reuse node_modules instead of running npm ci.
+  --install-deps :   Run 'npm ci' instaed of (re)use current node_modules.
 USAGE
 }
 
-INSTALL=1
+INSTALL=0
 case "${1:-}" in
   "") ;;
-  --skip-install) INSTALL=0 ;;
+  --install-deps) INSTALL=1 ;;
   -h|--help) usage; exit 0 ;;
   *) usage >&2; exit 2 ;;
 esac
