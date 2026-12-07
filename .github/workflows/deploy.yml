@@ -47,7 +47,7 @@ jobs:
           node-version: 22
 
       - name: Run Ximera build
-        run: ./xmScripts/xmlatex2
+        run: ./xmScripts/xmlatex2 -install-deps
 
       
       - name: Upload site for GitHub Pages
