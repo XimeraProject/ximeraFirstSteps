@@ -64,18 +64,11 @@ echo "Size files present: $(find . -path ./node_modules -prune -o -path ./.git -
 echo "==> Building site"
 npm run build
 
-echo "==> Adding start page when the build did not create one"
-if [[ ! -f dist/index.html ]]; then
-  printf '%s\n' \
-    '<!DOCTYPE html>' \
-    '<html lang="en"><head><meta charset="utf-8">' \
-    '<title>Ximera Courses</title>' \
-    '</head><body>' \
-    '<p><a href="aFirstXourse.html">A first Course</a></p>' \
-    '<p><a href="aListOfExercisesXourse.html">List of exercises</a></p>' \
-    '</body></html>' \
-    > dist/index.html
-fi
+# echo "==> Adding start page when the build did not create one"
+# if [[ ! -f dist/index.html ]]; then
+  echo "==> Adding start page"
+  node xmScripts/generate_menu.cjs
+# fi
     # '<p><a href="aFirstXourseVariant.html">A first Course (Variant)</a></p>' \     ## DOES NOT WORK ANYMORE!
     # '<meta http-equiv="refresh" content="0; url=aFirstXourse.html">' \             ## THIS WOULD SKIP THE MENU ...
 
