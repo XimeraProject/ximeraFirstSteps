@@ -35,7 +35,8 @@ jobs:
     # Full TeX Live, Debian based. Includes pdflatex, latex, tex4ht, t4ht,
     # dvisvgm and the CTAN packages activities are likely to load.
     container:
-      image: texlive/texlive:latest
+      # image: texlive/texlive:latest
+      image: ghcr.io/wiobber/ximeralatex:xloud.0.2     # contains (old) ximeralatex, and node/npm/ci
     timeout-minutes: 60
 
     steps:
