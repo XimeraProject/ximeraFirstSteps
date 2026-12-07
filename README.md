@@ -1,20 +1,36 @@
 This repository will help get you started as a new Ximera author. It contains a small Ximera demo course and instructions to deploy it both locally and to public servers. 
 It explains how to use a Github Codespace to play around with Ximera, how to edit your first Ximera course and how to test a personal online version of it.
 
-Demo versions of this repo are published as:
+<!-- Demo versions of this repo are published as:
 
 - [a preview with the newest Ximera layout](https://set-p-dsb-zomercursus-latest.cloud-ext.icts.kuleuven.be/firststeps/aFirstXourseVariant/aFirstFolder/aFirstActivityVariant)
-- [a version on the current production server](https://ximera.osu.edu/firststeps24/aFirstXourse/aFirstFolder/aFirstActivity)
+- [a version on the current production server](https://ximera.osu.edu/firststeps24/aFirstXourse/aFirstFolder/aFirstActivity) -->
 
-The preview version also contains two PDF's of all pages: one with, and one without the answers (on 11/2024 some labels might unfortunately be in Dutch...).
-The preview version is automatically updated whenever a new tag is created on this repo.
+<!-- The preview version also contains two PDF's of all pages: one with, and one without the answers (on 11/2024 some labels might unfortunately be in Dutch...).
+The preview version is automatically updated whenever a new tag is created on this repo. -->
 
 
-Ximera is under active development and new functionality is regularly added. The official Ximera webserver at https://ximera.osu.edu currently runs a version that does not yet support the newest features, and in particular not the newer layout that is available for local testing and at the KU Leuven servers. This is expected to change soon.
+Ximera is under active development and new functionality is regularly added.
 
 In case of problems, please submit an issue on the "Issues" tab at [ximeraFirstSteps](https://github.com/XimeraProject/ximeraFirstSteps).
 
 For additional help, the [Ximera User Manual](https://github.com/XimeraProject/ximeraManuals/releases/download/v1.5.0/ximeraUserManual.pdf) may help and we also encourage you to contact the Ximera developers at: ximera@math.osu.edu
+
+# THIS IS A PRELIMINARY 'xloud' version of the repo
+
+TODO:
+ * fix the recompile/dependency in tex4npm: it now always compiles everything
+ * merge or obsolete xmlatex and xmlatex2. Presumable 'tex4npm build' and/or 'npm run build' variants will do everything
+ * review/fix the patches in xmScripts/patch_tex4npm.cjs
+ * integrate xmScripts/generate_menu.cjs script into tex4npm  (or check if something similar is already there???). Do we need/want a system to decide which xourses to include in the menu? (Previously: if it has a title?)
+ * decide on the docker image to use: currently an adhoc version of ximeralatex:v2.7.10. Could be texlive (latest or historic?) or a ximera-image based on it (with a correct node/npm etc installed).
+ * document the vscode Live Server to preview the gebnerated site under 'dist/'
+ * decide to move all tex-code under src/ ...?
+
+ Until these things (and probably many others) DO NOT USE THIS BRANCH unless for ximera-development.
+
+Infra: everything to be reviewed/changed/removed....!
+
 
 
 # Use Github Codespaces to play around with Ximera, without any further setup.
