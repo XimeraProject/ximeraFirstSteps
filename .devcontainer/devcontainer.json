@@ -1,10 +1,4 @@
 {
     "name": "Ximera build environment",
-    "image": "texlive/texlive:latest",
-
-    "features": {
-        "ghcr.io/devcontainers/features/node:1": {
-            "version": "22"
-        }
-    }
+    "image": "ghcr.io/wiobber/ximeralatex:xloud.0.2",
 }

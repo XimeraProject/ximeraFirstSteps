@@ -1,5 +1,6 @@
 {
     "recommendations": [
+        "ritwickdey.liveserver",
         "james-yu.latex-workshop",
         "spencerwmiles.vscode-task-buttons",
         //  "tecosaur.latex-utilities"

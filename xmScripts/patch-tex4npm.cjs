@@ -38,7 +38,7 @@ function readFile(relativePath) {
   if (!updated.includes('div.mathjax-block, span.mathjax-block')) {
     throw new Error(`The @ximera/answer patch did not apply to ${relativePath}.`);
   }
-  console.log(`  patched ${relativePath}`);
+  console.log(`  patched ${relativePath} (mathjax selectors)`);
 }
 
 // Workaround for tex4npm 2.0.0: remove the rewrite that prepends ../ to the
@@ -67,5 +67,52 @@ function readFile(relativePath) {
   if (after.split(/\r?\n/).some(isRewriteLine)) {
     throw new Error(`The tex4npm image-link patch did not apply to ${relativePath}.`);
   }
-  console.log(`  patched ${relativePath}`);
+  console.log(`  patched ${relativePath} (no prepend ../' for img)`);
+}
+
+// Keep TeX's cross-run state in the source tree, but don't copy it into dist.
+// NOTE: this seems not to work. In any case to be solved in tex4npm !!!!
+{
+  const relativePath = 'node_modules/tex4npm/src/artifacts.js';
+  const { file, text } = readFile(relativePath);
+  const auxEntry = "  '.aux',";
+  const tocEntry = "  '.toc',";
+  const originalDeleteTemps = `export async function deleteTemps(temps) {
+  await Promise.all(temps.map(p => unlink(p).catch(e => {
+    if (e.code !== 'ENOENT') throw e;
+  })));
+}`;
+  const patchedDeleteTemps = `export async function deleteTemps(temps) {
+  const retainedExtensions = new Set(['.aux', '.toc']);
+  await Promise.all(
+    temps
+      .filter(p => !retainedExtensions.has(path.extname(p).toLowerCase()))
+      .map(p => unlink(p).catch(e => {
+        if (e.code !== 'ENOENT') throw e;
+      }))
+  );
+}`;
+
+  let updated = text;
+  if (!updated.includes(tocEntry)) {
+    if (!updated.includes(auxEntry)) {
+      throw new Error(`Could not find the .aux extension in ${relativePath}.`);
+    }
+    updated = updated.replace(auxEntry, `${auxEntry}\n${tocEntry}`);
+  }
+
+  if (!updated.includes(patchedDeleteTemps)) {
+    if (!updated.includes(originalDeleteTemps)) {
+      throw new Error(
+        `Could not find the expected deleteTemps implementation in ${relativePath}.`
+      );
+    }
+    updated = updated.replace(originalDeleteTemps, patchedDeleteTemps);
+  }
+
+  if (!updated.includes(tocEntry) || !updated.includes(patchedDeleteTemps)) {
+    throw new Error(`The temporary-file retention patch did not apply to ${relativePath}.`);
+  }
+  if (updated !== text) fs.writeFileSync(file, updated);
+  console.log(`  patched ${relativePath} (keep .aux and .toc)`);
 }

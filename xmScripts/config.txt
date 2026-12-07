@@ -2,8 +2,9 @@
 # version of Ximera xake container to use (with xmlatex)
 #
 # : "${XAKE_BASE:=ximeralatex}"
-# : "${XAKE_VERSION:=v2.7.9}"
+# : "${XAKE_VERSION:=v2.7.10-full}"
 # : "${XAKE_VERSION:=v2.7.9-full}"    # with texlive_full
+: "${DOCKER_IMAGE:=ghcr.io/wiobber/ximeralatex:xloud.0.2}"
 #
 # For publishing you'll need a GPG Key
 # To generate a key-pair, fill in your name and email, and run 'xmlatex genKey'
